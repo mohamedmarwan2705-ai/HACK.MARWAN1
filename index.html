@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Predictor (LIONS)</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* CSS styles remain the same as the previous version */
+        html, body { height: 100%; width: 100%; margin: 0; padding: 0; background-color: #000; font-family: Arial, sans-serif; color: white; overflow: hidden; }
+        body { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        #preloader { display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; position: fixed; top: 0; left: 0; background-color: #000; z-index: 10000; transition: opacity 0.5s ease-out; }
+        .spinner { border: 4px solid rgba(255, 255, 255, 0.2); width: 36px; height: 36px; border-radius: 50%; border-left-color: #FFD700; animation: spin 1s ease infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #statusModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); justify-content: center; align-items: center; z-index: 10001; }
+        .status-box { background-color: white; color: black; padding: 15px 25px; border-radius: 4px; display: flex; align-items: center; gap: 15px; box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); }
+        #statusText { font-size: 1em; font-weight: bold; }
+        #splashScreen, #loginScreen, #mainApp { display: none; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; position: fixed; top: 0; left: 0; background-color: #000; z-index: 999; overflow: hidden; transition: opacity 1.5s ease-in-out; opacity: 0; }
+        #splashLogo { width: 150px; height: 150px; background-image: url('https://i.postimg.cc/fR1zDXF9/Picsart-25-08-19-19-10-28-407.png'); background-size: cover; background-position: center; margin-bottom: 2rem; animation: fadeInOut 4s infinite; z-index: 1; }
+        #splashText { font-size: 1.5em; font-weight: bold; color: #FFD700; text-shadow: 0 0 15px rgba(255, 215, 0, 0.8); text-align: center; white-space: nowrap; z-index: 1; }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+        .particle { position: absolute; background-color: #ffd700; border-radius: 50%; opacity: 0; animation: fly 5s linear infinite; box-shadow: 0 0 10px #ff8c00, 0 0 20px #ff4500; }
+        @keyframes fly { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(var(--x), var(--y)); opacity: 0; } }
+        .online-users-box { position: absolute; top: 20px; left: 20px; border: 2px solid #00ff00; border-radius: 12px; padding: 8px 16px; background-color: rgba(0, 255, 0, 0.1); font-size: 1em; font-weight: bold; box-shadow: 0 0 15px rgba(0, 255, 0, 0.6); z-index: 10; }
+        .online-users-box .label { color: #00BFFF; }
+        .online-users-box .count { color: #00ff00; }
+        #pageLogo { width: 150px; height: 150px; background-image: url('https://i.postimg.cc/6pZmDvNq/Picsart-25-08-19-19-41-39-651.png'); background-size: cover; background-position: center; position: absolute; top: 70px; left: 50%; transform: translateX(-50%); z-index: 2; animation: fadeInOut 4s infinite; transition: opacity 0.5s ease, transform 0.5s ease; }
+        #pageLogo.hidden { opacity: 0; transform: translateX(-50%) scale(0.8); }
+        .login-container { text-align: center; padding: 30px 20px; border-radius: 15px; border: 2px solid; border-image-slice: 1; border-image-source: linear-gradient(to right, #ff4800, #ff0000); background-color: transparent; width: 100%; max-width: 350px; box-sizing: border-box; margin-top: 220px; position: relative; box-shadow: 0px 0px 25px rgba(255, 0, 0, 0.6); }
+        input[type="text"].code { display: block; width: 100%; margin: 10px 0; padding: 15px; border: none; border-radius: 10px; background-color: #555; color: white; box-sizing: border-box; text-align: center; }
+        input[type="submit"] { width: 100%; padding: 15px; border: none; border-radius: 10px; background-color: #dc2626; color: white; cursor: pointer; font-size: 16px; transition: background-color 0.3s, transform 0.2s; }
+        input[type="submit"]:disabled { background-color: #555; cursor: not-allowed; }
+        .row { display: flex; justify-content: space-around; margin-bottom: 15px; }
+        .checkbox-label { display: flex; align-items: center; cursor: pointer; }
+        .checkbox-label input[type="checkbox"] { margin-left: 8px; width: 18px; height: 18px; cursor: pointer; }
+        .linebet { color: #00ff00; } .xbet { color: #87CEEB; } .melbet { color: #ffff00; } .megapari { color: #ff4500; } .starz { color: #ff0000; } .betwinner { color: #ffc107; }
+        .icon-container { margin-top: 20px; }
+        .icon-container a { color: #fff; font-size: 24px; margin: 0 10px; text-decoration: none; transition: color 0.3s; }
+        .icon-container a:hover { color: #ff4800; }
+        .social-icons { display: flex; justify-content: center; padding: 20px 0; position: absolute; bottom: 0; width: 100%; }
+        .social-icons a { margin: 0 15px; font-size: 30px; color: #fff; transition: color 0.3s; }
+        .social-icons a:hover { color: #ff4800; }
+        footer-watermark, make-with-manus, manus-content-root, [class*="made-with"], [class*="watermark"] { display: none !important; visibility: hidden !important; opacity: 0 !important; }
+        /* Custom box styles for mainApp */
+        .custom-box { border: 2px solid; border-radius: 12px; background-color: transparent; padding: 8px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: bold; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.7); }
+        .border-green { border-color: #00ff00; box-shadow: 0 0 10px #00ff00; }
+        .border-blue { border-color: #00BFFF; box-shadow: 0 0 10px #00BFFF; }
+        .border-yellow { border-color: #ffff00; box-shadow: 0 0 10px #ffff00; }
+        .border-red { border-color: #ff0000; box-shadow: 0 0 10px #ff0000; }
+        .border-gradient-red-green { border-width: 2px; border-style: solid; border-image: linear-gradient(to right, #ff0000, #00ff00) 1; box-shadow: 0 0 15px rgba(255, 0, 0, 0.5), 0 0 15px rgba(0, 255, 0, 0.5); }
+    </style>
+</head>
+<body>
+    <div id="preloader"><div class="spinner"></div></div>
+    <div id="statusModal"><div class="status-box"><div class="spinner"></div><span id="statusText"></span></div></div>
+    <div id="splashScreen"></div>
+    <div id="loginScreen"></div>
+    <div id="mainApp" class="bg-black font-sans"></div>
+
+    <!-- Start: Dynamic script loader -->
+    <script>
+        (function() {
+            var encodedName = "Y29udGVudC5qcw=="; // "content.js" encoded in Base64
+            var scriptName = atob(encodedName);
+            var scriptElement = document.createElement('script');
+            scriptElement.src = scriptName;
+            document.body.appendChild(scriptElement);
+        })();
+    </script>
+    <!-- End: Dynamic script loader -->
+</body>
+</html>
